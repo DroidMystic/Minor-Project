@@ -29,10 +29,11 @@ export default function SlotBookingForm({ location }: { location: GeoLocationDat
     if (!time) return;
     
     // Strict Future-Time Verification Context
-    const todayStr = new Date().toISOString().split('T')[0];
-    const scheduledDateObj = new Date(`${todayStr}T${time}:00`);
+    const now = new Date();
+    const [hours, minutes] = time.split(':').map(Number);
+    const scheduledDateObj = new Date(now.getFullYear(), now.getMonth(), now.getDate(), hours, minutes, 0);
     
-    if (scheduledDateObj.getTime() <= Date.now()) {
+    if (scheduledDateObj.getTime() <= now.getTime()) {
         alert("Time must be greater than current time! We cannot book reservations in the past.");
         return;
     }
@@ -79,6 +80,10 @@ export default function SlotBookingForm({ location }: { location: GeoLocationDat
   };
 
   if (status === "success") {
+     const now = new Date();
+     const [hours, minutes] = time.split(':').map(Number);
+     const scheduledDateObj = new Date(now.getFullYear(), now.getMonth(), now.getDate(), hours, minutes, 0);
+
      return (
        <div className="mt-3 ml-7 bg-emerald-500/10 border border-emerald-500/30 rounded-xl p-4 flex flex-col gap-2 animate-in fade-in slide-in-from-top-2">
          <div className="flex items-center gap-3">
@@ -86,7 +91,7 @@ export default function SlotBookingForm({ location }: { location: GeoLocationDat
            <div>
              <p className="text-emerald-400 font-medium text-sm">Reservation Confirmed!</p>
              <p className="text-emerald-500/70 text-xs mt-0.5">
-                Scheduled for today at {new Date(`${new Date().toISOString().split('T')[0]}T${time}:00`).toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'})}
+                Scheduled for today at {scheduledDateObj.toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'})}
              </p>
            </div>
          </div>
