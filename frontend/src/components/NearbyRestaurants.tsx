@@ -4,7 +4,7 @@ import React, { useState, useEffect } from 'react';
 import { GeoLocationData } from './LocationInput';
 import SlotBookingForm from './SlotBookingForm';
 
-export default function NearbyRestaurants({ location }: { location: GeoLocationData }) {
+export default function NearbyRestaurants({ location, isPredictive = false }: { location: GeoLocationData, isPredictive?: boolean }) {
   const [restaurants, setRestaurants] = useState<GeoLocationData[]>([]);
   const [loading, setLoading] = useState(true);
   const [selectedSeat, setSelectedSeat] = useState<GeoLocationData | null>(null);
@@ -16,15 +16,40 @@ export default function NearbyRestaurants({ location }: { location: GeoLocationD
 
     const fetchNearby = async () => {
       try {
-        // Switch to Nominatim API to completely bypass Overpass Rate-Limiting issues
-        const response = await fetch(`https://nominatim.openstreetmap.org/search?format=json&limit=8&q=${encodeURIComponent('food in ' + location.name)}`);
+        let data;
         
-        if (!response.ok) {
-           throw new Error("Nominatim API failure.");
+        if (isPredictive || location.type === 'predictive_lunch') {
+            // Because Nominatim text-search strictly breaks on synthetically projected future pins, we drop back to a rigorous Overpass point-radius geographic scanner!
+            const overpassQuery = `
+              [out:json];
+              (
+                node["amenity"="restaurant"](around:3500, ${location.lat}, ${location.lon});
+                node["amenity"="fast_food"](around:3500, ${location.lat}, ${location.lon});
+                node["amenity"="cafe"](around:3500, ${location.lat}, ${location.lon});
+              );
+              out 8;
+            `;
+            const opRes = await fetch('https://overpass-api.de/api/interpreter', {
+              method: 'POST',
+              body: overpassQuery
+            });
+            if (!opRes.ok) throw new Error("Overpass API Geometric Bounding Failure");
+            const opData = await opRes.json();
+            
+            data = opData.elements.filter((el:any) => el.tags?.name).map((el: any) => ({
+                display_name: el.tags?.name + ", Predictively Projected Intercept Area",
+                lat: el.lat,
+                lon: el.lon,
+                type: el.tags?.amenity || 'restaurant'
+            }));
+        } else {
+            // Standard Nominatim Query
+            const response = await fetch(`https://nominatim.openstreetmap.org/search?format=json&limit=8&q=${encodeURIComponent('food in ' + location.name)}`);
+            if (!response.ok) throw new Error("Nominatim API failure.");
+            data = await response.json();
         }
-        const data = await response.json();
         
-        // Filter and map out the places Nominatim provides
+        // Filter and map out the places Nominatim/Overpass provides
         const validNodes = (data || []).filter((el: any) => el.display_name);
         
         const mapped = validNodes.map((el: any) => ({
@@ -64,8 +89,10 @@ export default function NearbyRestaurants({ location }: { location: GeoLocationD
   return (
     <div className="mt-3 ml-7 animate-in fade-in slide-in-from-top-2">
       <div className="flex items-center gap-2 mb-3">
-        <span className="text-sm">📍</span>
-        <h4 className="text-xs font-semibold uppercase tracking-wider text-slate-400">Top Locations Nearby</h4>
+        <span className="text-sm">{isPredictive ? '🎯' : '📍'}</span>
+        <h4 className="text-xs font-semibold uppercase tracking-wider text-slate-400">
+           {isPredictive ? `Future Establishments at Target` : `Top Locations Nearby`}
+        </h4>
       </div>
       
       {/* Horizontally scrollable mapping cards */}
