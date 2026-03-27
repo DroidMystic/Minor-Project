@@ -138,15 +138,24 @@ export default function RoutePanel() {
       e.stopPropagation();
       e.preventDefault();
       try {
-         // Fallback optimistic UI update instantly
-         setStops(prev => prev.map(s => s.id === id ? { ...s, status: 'cancelled' } : s));
-         const { error } = await supabase.from('bookings').update({ status: 'cancelled' }).eq('id', id);
+         // Completely obliterate the UI segment block
+         setStops(prev => prev.filter(s => s.id !== id));
+         const { error } = await supabase.from('bookings').delete().eq('id', id);
          if (error) { throw error; }
       } catch (err: any) {
-         console.error("Cancellation Failed", err);
-         alert("Cancellation failed: Ensure you have updated the Database RLS policy as instructed. Expected Row-Level Security explicitly blocked the update command: " + err.message);
+         console.error("Cancellation hard-delete failed", err);
       }
   };
+
+  useEffect(() => {
+     const clearItinerary = async () => {
+        if (!user) return;
+        setStops([]);
+        await supabase.from('bookings').delete().eq('user_id', user.id);
+     };
+     window.addEventListener('hard_reset_route', clearItinerary);
+     return () => window.removeEventListener('hard_reset_route', clearItinerary);
+  }, [user]);
 
   if (!isOpen) {
      return (
@@ -160,8 +169,7 @@ export default function RoutePanel() {
      );
   }
 
-  const activeStops = stops.filter(s => s.status !== 'cancelled');
-  const cancelledStops = stops.filter(s => s.status === 'cancelled');
+  const activeStops = stops.filter(s => s.status !== 'cancelled' && s.status !== 'completed');
 
   return (
     <div className="absolute top-0 right-0 h-full w-[calc(100vw-32px)] md:w-80 bg-slate-900/95 backdrop-blur-2xl border-l border-slate-700/50 p-6 flex flex-col z-[70] shadow-2xl overflow-y-auto custom-scrollbar animate-in slide-in-from-right-8 pt-12 md:pt-6">
@@ -228,24 +236,7 @@ export default function RoutePanel() {
         )}
       </div>
 
-      {cancelledStops.length > 0 && (
-          <div className="mt-8 pt-4 border-t border-slate-800">
-             <h4 className="text-xs font-bold text-slate-500 uppercase tracking-widest mb-4">Cancelled Log</h4>
-             <div className="space-y-3">
-                {cancelledStops.map((stop, index) => (
-                   <div key={index} className="flex-1 bg-slate-900/50 rounded-lg p-3 border border-slate-800 opacity-60 grayscale hover:grayscale-0 hover:opacity-100 transition-all">
-                      <div className="flex justify-between items-center mb-1">
-                        <h3 className="font-medium text-slate-400 text-xs strike-through line-through">{stop.title}</h3>
-                        <span className="text-[9px] text-red-500/50 font-bold border border-red-500/10 bg-red-500/5 px-1.5 py-0.5 rounded">VOID</span>
-                      </div>
-                      <p className="text-[10px] text-slate-600">Missed: {stop.time}</p>
-                   </div>
-                ))}
-             </div>
-          </div>
-      )}
-
-      {stops.length > 0 && (
+      {activeStops.length > 0 && (
         <div className="mt-8 bg-orange-500/10 border border-orange-500/20 rounded-xl p-4">
           <div className="flex items-start gap-3">
             <div className="w-8 h-8 rounded-full bg-orange-500/20 flex items-center justify-center flex-shrink-0">

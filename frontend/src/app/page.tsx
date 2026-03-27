@@ -240,6 +240,8 @@ export default function Home() {
                         setMealTime("");
                         setPredictiveMealLocation(null);
                         localStorage.removeItem('nexus_route_cache');
+                        // Dispatch global reset to aggressively destroy all connected bookings structurally mapping to the current sequence constraint
+                        window.dispatchEvent(new Event('hard_reset_route'));
                      }} className="bg-red-500/10 hover:bg-red-500/20 text-red-500 border border-red-500/20 px-5 rounded-xl font-bold transition-all text-sm flex items-center justify-center gap-1.5 flex-shrink-0">
                         ✕ Cancel
                      </button>
