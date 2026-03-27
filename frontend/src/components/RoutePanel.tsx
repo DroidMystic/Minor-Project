@@ -4,6 +4,7 @@ import React, { useEffect, useState } from 'react';
 import { supabase } from '@/utils/supabase/client';
 
 export default function RoutePanel() {
+  const [isOpen, setIsOpen] = useState(false);
   const [stops, setStops] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [user, setUser] = useState<any>(null);
@@ -123,15 +124,32 @@ export default function RoutePanel() {
      }
   };
 
+  if (!isOpen) {
+     return (
+       <button 
+         onClick={() => setIsOpen(true)}
+         className="absolute top-6 right-4 md:right-6 z-[45] bg-slate-800/90 border border-slate-700/50 hover:bg-slate-700 text-white rounded-full p-3 shadow-lg backdrop-blur-md transition-all flex items-center gap-2 group"
+       >
+         <span className="text-lg text-indigo-400 group-hover:scale-110 transition-transform">📋</span>
+         <span className="hidden md:block font-medium text-sm pr-1">Live Itinerary</span>
+       </button>
+     );
+  }
+
   return (
-    <div className="hidden lg:flex w-80 h-full bg-slate-900/80 backdrop-blur-2xl border-l border-slate-700/50 p-6 flex flex-col z-20 shadow-2xl overflow-y-auto custom-scrollbar">
-      <div className="flex justify-between items-center mb-6">
+    <div className="absolute top-0 right-0 h-full w-full md:w-80 bg-slate-900/95 backdrop-blur-2xl border-l border-slate-700/50 p-6 flex flex-col z-[55] shadow-2xl overflow-y-auto custom-scrollbar animate-in slide-in-from-right-8">
+      <div className="flex justify-between items-center mb-6 pb-4 border-b border-slate-800/50">
         <h2 className="text-xl font-semibold text-white">Live Itinerary</h2>
-        {user && (
-          <button onClick={createMockBooking} className="text-xs bg-indigo-500/20 text-indigo-400 hover:bg-indigo-500 hover:text-white px-2 py-1 rounded transition-colors">
-            + Test Visit
-          </button>
-        )}
+        <div className="flex items-center gap-2">
+            {user && (
+              <button onClick={createMockBooking} className="text-[10px] bg-indigo-500/20 text-indigo-400 hover:bg-indigo-500 hover:text-white px-2 py-1 rounded transition-colors">
+                + Simulate
+              </button>
+            )}
+            <button onClick={() => setIsOpen(false)} className="w-8 h-8 flex items-center justify-center rounded-full bg-slate-800 text-slate-400 hover:text-white hover:bg-slate-700 transition-colors ml-1">
+               <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" /></svg>
+            </button>
+        </div>
       </div>
       
       {/* Route Timeline */}

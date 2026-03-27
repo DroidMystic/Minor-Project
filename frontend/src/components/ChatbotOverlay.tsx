@@ -4,6 +4,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import { supabase } from '@/utils/supabase/client';
 
 export default function ChatbotOverlay() {
+  const [isOpen, setIsOpen] = useState(false);
   const [messages, setMessages] = useState<{role: 'user' | 'assistant', text: string}[]>([
     { role: 'assistant', text: "Hi! I'm Nexus, your intelligent travel concierge. How can I help adjust your itinerary today?" }
   ]);
@@ -50,20 +51,37 @@ export default function ChatbotOverlay() {
     }
   };
 
+  if (!isOpen) {
+     return (
+       <button 
+         onClick={() => setIsOpen(true)}
+         className="absolute bottom-20 md:bottom-6 right-4 md:right-6 z-40 bg-gradient-to-tr from-indigo-600 to-purple-600 hover:from-indigo-500 hover:to-purple-500 text-white rounded-full p-3.5 shadow-xl shadow-indigo-500/30 transform transition-all hover:-translate-y-1 flex items-center gap-2 group"
+       >
+         <span className="text-xl group-hover:animate-pulse">✨</span>
+         <span className="hidden md:block font-medium pr-1 text-sm shadow-sm">Ask Nexus</span>
+       </button>
+     );
+  }
+
   return (
-    <div className="absolute bottom-6 right-[340px] w-80 bg-slate-900/90 backdrop-blur-xl border border-slate-700/50 rounded-2xl shadow-2xl flex flex-col z-30 transform transition-all hover:-translate-y-1">
+    <div className="absolute bottom-20 md:bottom-6 right-4 md:right-6 w-[calc(100vw-32px)] md:w-80 bg-slate-900/95 backdrop-blur-2xl border border-slate-700/50 rounded-2xl shadow-2xl flex flex-col z-50 transform transition-all animate-in slide-in-from-bottom-8">
       {/* Header */}
-      <div className="p-4 border-b border-slate-700/50 flex items-center gap-3">
-        <div className="relative">
-          <div className="w-10 h-10 rounded-full bg-gradient-to-br from-purple-500 to-indigo-600 flex items-center justify-center shadow-lg shadow-purple-500/20">
-            <span className="text-lg">✨</span>
+      <div className="p-4 border-b border-slate-700/50 flex items-center justify-between">
+        <div className="flex items-center gap-3">
+          <div className="relative">
+            <div className="w-10 h-10 rounded-full bg-gradient-to-br from-purple-500 to-indigo-600 flex items-center justify-center shadow-lg shadow-purple-500/20">
+              <span className="text-lg">✨</span>
+            </div>
+            <div className="absolute top-0 right-0 w-3 h-3 bg-green-400 border-2 border-slate-900 rounded-full"></div>
           </div>
-          <div className="absolute top-0 right-0 w-3 h-3 bg-green-400 border-2 border-slate-900 rounded-full"></div>
+          <div>
+            <h3 className="font-semibold text-white leading-tight">Nexus AI</h3>
+            <p className="text-[10px] text-indigo-300 uppercase tracking-widest">Global Concierge</p>
+          </div>
         </div>
-        <div>
-          <h3 className="font-semibold text-white">Nexus AI</h3>
-          <p className="text-xs text-indigo-300">Travel Concierge</p>
-        </div>
+        <button onClick={() => setIsOpen(false)} className="w-8 h-8 flex items-center justify-center rounded-full bg-slate-800 text-slate-400 hover:text-white hover:bg-slate-700 transition-colors">
+           <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" /></svg>
+        </button>
       </div>
 
       {/* Chat Area */}
