@@ -125,9 +125,9 @@ export default function SlotBookingForm({ location, prefilledTime }: { location:
          <div className="flex-1">
            <label className="text-xs text-slate-400 mb-1 block">Party Size</label>
            <div className="flex bg-slate-800 border border-slate-700 rounded-lg p-1">
-             <button type="button" onClick={() => setPartySize(Math.max(1, partySize - 1))} className="px-3 py-1 text-slate-400 hover:text-white hover:bg-slate-700 rounded-md transition-colors">-</button>
-             <input type="number" readOnly value={partySize} className="w-full bg-transparent text-center text-white text-sm font-medium outline-none" />
-             <button type="button" onClick={() => setPartySize(partySize + 1)} className="px-3 py-1 text-slate-400 hover:text-white hover:bg-slate-700 rounded-md transition-colors">+</button>
+             <button type="button" onClick={(e) => { e.preventDefault(); setPartySize(Math.max(1, partySize - 1)); }} className="px-3 py-1 text-slate-400 hover:text-white hover:bg-slate-700 rounded-md transition-colors">-</button>
+             <input type="number" min="1" max="20" value={partySize} onChange={e => setPartySize(parseInt(e.target.value) || 1)} className="w-full bg-transparent text-center text-white text-sm font-medium outline-none [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none" />
+             <button type="button" onClick={(e) => { e.preventDefault(); setPartySize(partySize + 1); }} className="px-3 py-1 text-slate-400 hover:text-white hover:bg-slate-700 rounded-md transition-colors">+</button>
            </div>
          </div>
          <button 

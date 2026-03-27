@@ -140,10 +140,10 @@ export default function RoutePanel() {
       try {
          // Completely obliterate the UI segment block
          setStops(prev => prev.filter(s => s.id !== id));
-         const { error } = await supabase.from('bookings').delete().eq('id', id);
+         const { error } = await supabase.from('bookings').update({ status: 'cancelled' }).eq('id', id);
          if (error) { throw error; }
       } catch (err: any) {
-         console.error("Cancellation hard-delete failed", err);
+         console.error("Cancellation payload failed", err);
       }
   };
 
@@ -151,7 +151,7 @@ export default function RoutePanel() {
      const clearItinerary = async () => {
         if (!user) return;
         setStops([]);
-        await supabase.from('bookings').delete().eq('user_id', user.id);
+        await supabase.from('bookings').update({ status: 'cancelled' }).eq('user_id', user.id);
      };
      window.addEventListener('hard_reset_route', clearItinerary);
      return () => window.removeEventListener('hard_reset_route', clearItinerary);
