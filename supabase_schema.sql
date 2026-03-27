@@ -95,5 +95,9 @@
   ON public.bookings FOR INSERT 
   WITH CHECK (auth.uid() = user_id);
 
+  CREATE POLICY "Users can update their own bookings" 
+  ON public.bookings FOR UPDATE 
+  USING (auth.uid() = user_id);
+
   -- Set up Realtime for the Bookings table so the UI can listen for ETA/status changes
   ALTER PUBLICATION supabase_realtime ADD TABLE public.bookings;

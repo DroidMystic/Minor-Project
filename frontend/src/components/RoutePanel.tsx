@@ -29,7 +29,6 @@ export default function RoutePanel() {
             restaurants:restaurant_id ( name, cuisine_type )
           `)
           .eq('user_id', session.user.id)
-          .eq('status', 'confirmed')
           .gte('scheduled_time', `${yyyy}-${mm}-${dd}T00:00:00Z`)
           .order('scheduled_time', { ascending: true });
 
@@ -56,7 +55,6 @@ export default function RoutePanel() {
            if (session?.user) {
              supabase.from('bookings').select('*, hotels(name), restaurants(name)')
                .eq('user_id', session.user.id)
-               .eq('status', 'confirmed') // Active Realtime Sync Constraint
                .then(({data}) => {
                 if (data) {
                   setStops(data.map(b => ({
@@ -136,13 +134,17 @@ export default function RoutePanel() {
      }
   };
 
-  const handleCancelBooking = async (id: string) => {
+   const handleCancelBooking = async (id: string, e: React.MouseEvent) => {
+      e.stopPropagation();
+      e.preventDefault();
       try {
+         // Fallback optimistic UI update instantly
+         setStops(prev => prev.map(s => s.id === id ? { ...s, status: 'cancelled' } : s));
          const { error } = await supabase.from('bookings').update({ status: 'cancelled' }).eq('id', id);
-         if (error) throw error;
-         setStops(prev => prev.filter(s => s.id !== id));
-      } catch (err) {
+         if (error) { throw error; }
+      } catch (err: any) {
          console.error("Cancellation Failed", err);
+         alert("Cancellation failed: Ensure you have updated the Database RLS policy as instructed. Expected Row-Level Security explicitly blocked the update command: " + err.message);
       }
   };
 
@@ -157,6 +159,9 @@ export default function RoutePanel() {
        </button>
      );
   }
+
+  const activeStops = stops.filter(s => s.status !== 'cancelled');
+  const cancelledStops = stops.filter(s => s.status === 'cancelled');
 
   return (
     <div className="absolute top-0 right-0 h-full w-[calc(100vw-32px)] md:w-80 bg-slate-900/95 backdrop-blur-2xl border-l border-slate-700/50 p-6 flex flex-col z-[70] shadow-2xl overflow-y-auto custom-scrollbar animate-in slide-in-from-right-8 pt-12 md:pt-6">
@@ -179,37 +184,31 @@ export default function RoutePanel() {
         
         {loading ? (
            <p className="text-sm text-slate-400 ml-12 animate-pulse mt-4">Loading schedule...</p>
-        ) : stops.length === 0 ? (
-           <div className="ml-12 mt-4">
-             <p className="text-sm text-slate-400">No active reservations.</p>
-             <p className="text-xs text-slate-500 mt-1">Click "+ Test Visit" to simulate a live sync.</p>
+        ) : activeStops.length === 0 ? (
+           <div className="ml-12 mt-4 text-center md:text-left bg-slate-800/50 p-3 rounded-lg border border-slate-700/50">
+             <p className="text-sm font-semibold text-slate-200">No active itineraries.</p>
+             <p className="text-xs text-slate-400 mt-1">Generate a dynamic predictive meal route to sync vectors here!</p>
            </div>
         ) : (
-          stops.map((stop, index) => (
+          activeStops.map((stop, index) => (
             <div key={index} className="relative flex items-start gap-4 z-10">
               <div className={`mt-1 flex-shrink-0 w-8 h-8 rounded-full flex items-center justify-center border-4 border-slate-900 
-                ${stop.status === 'cancelled' ? 'bg-red-500/20 text-red-400' : stop.status === 'completed' ? 'bg-indigo-500' : 'bg-slate-700'} shadow-md`}
+                ${stop.status === 'completed' ? 'bg-indigo-500' : 'bg-slate-700'} shadow-md`}
               >
-                {stop.status === 'cancelled' && <span className="text-xs">✕</span>}
-                {stop.status !== 'cancelled' && stop.type === 'restaurant' && <span className="text-xs">🍽️</span>}
-                {stop.status !== 'cancelled' && stop.type === 'hotel' && <span className="text-xs">🛏️</span>}
-                {stop.status !== 'cancelled' && stop.type === 'start' && <span className="text-xs">📍</span>}
+                {stop.type === 'restaurant' && <span className="text-xs">🍽️</span>}
+                {stop.type === 'hotel' && <span className="text-xs">🛏️</span>}
+                {stop.type === 'start' && <span className="text-xs">📍</span>}
               </div>
               
-              <div className="flex-1 bg-slate-800/60 rounded-xl p-4 border border-slate-700/50 hover:bg-slate-800 transition-colors cursor-pointer group">
+              <div className="flex-1 bg-slate-800/60 rounded-xl p-4 border border-slate-700/50 hover:bg-slate-800 transition-colors cursor-pointer group shadow-lg shadow-black/20">
                 <div className="flex justify-between items-start mb-1">
-                  <h3 className={`font-medium transition-colors ${stop.status === 'cancelled' ? 'text-slate-500 line-through' : 'text-white group-hover:text-indigo-300'}`}>{stop.title}</h3>
-                  {stop.status !== 'cancelled' && (
-                     <button onClick={() => handleCancelBooking(stop.id)} className="text-[10px] text-red-500/70 hover:text-red-400 border border-slate-700 hover:border-red-400/50 rounded px-2 py-0.5 ml-2 transition-all opacity-0 group-hover:opacity-100">Cancel</button>
-                  )}
-                  {stop.status === 'cancelled' && (
-                     <span className="text-[10px] text-red-500 font-semibold border border-red-500/20 bg-red-500/10 px-1.5 py-0.5 rounded ml-2">Cancelled</span>
-                  )}
+                  <h3 className="font-medium text-white group-hover:text-indigo-300 transition-colors uppercase tracking-wide text-xs">{stop.title}</h3>
+                  <button onClick={(e) => handleCancelBooking(stop.id, e)} className="text-[10px] text-red-500 hover:text-red-400 hover:bg-red-500/10 border border-slate-700 hover:border-red-400/50 rounded px-2 py-1 ml-2 transition-all opacity-0 group-hover:opacity-100 flex-shrink-0">✕ Drop</button>
                 </div>
                 
                 {stop.eta ? (
-                    <div className="flex flex-col gap-1 mb-2">
-                       <p className="text-xs text-slate-500 line-through">{stop.time}</p>
+                    <div className="flex flex-col gap-1 mb-2 bg-orange-500/5 p-2 rounded border border-orange-500/10">
+                       <p className="text-xs text-slate-500 line-through">Target: {stop.time}</p>
                        <p className="text-xs text-orange-400 font-bold flex items-center gap-2">
                           <span className="relative flex h-2 w-2">
                              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-orange-400 opacity-75"></span>
@@ -219,19 +218,32 @@ export default function RoutePanel() {
                        </p>
                     </div>
                 ) : (
-                    <p className="text-xs text-indigo-400 font-semibold mb-2">{stop.time}</p>
-                )}
-                
-                {stop.status === 'confirmed' && !stop.eta && (
-                  <div className="mt-3 flex items-center gap-2">
-                    <span className="text-[10px] text-slate-400 uppercase tracking-wider">Syncing via Realtime</span>
-                  </div>
+                    <div className="bg-indigo-500/10 border border-indigo-500/20 px-2 py-1 rounded inline-block mt-1">
+                       <p className="text-xs text-indigo-300 font-semibold">{stop.time}</p>
+                    </div>
                 )}
               </div>
             </div>
           ))
         )}
       </div>
+
+      {cancelledStops.length > 0 && (
+          <div className="mt-8 pt-4 border-t border-slate-800">
+             <h4 className="text-xs font-bold text-slate-500 uppercase tracking-widest mb-4">Cancelled Log</h4>
+             <div className="space-y-3">
+                {cancelledStops.map((stop, index) => (
+                   <div key={index} className="flex-1 bg-slate-900/50 rounded-lg p-3 border border-slate-800 opacity-60 grayscale hover:grayscale-0 hover:opacity-100 transition-all">
+                      <div className="flex justify-between items-center mb-1">
+                        <h3 className="font-medium text-slate-400 text-xs strike-through line-through">{stop.title}</h3>
+                        <span className="text-[9px] text-red-500/50 font-bold border border-red-500/10 bg-red-500/5 px-1.5 py-0.5 rounded">VOID</span>
+                      </div>
+                      <p className="text-[10px] text-slate-600">Missed: {stop.time}</p>
+                   </div>
+                ))}
+             </div>
+          </div>
+      )}
 
       {stops.length > 0 && (
         <div className="mt-8 bg-orange-500/10 border border-orange-500/20 rounded-xl p-4">
