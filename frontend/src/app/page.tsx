@@ -205,7 +205,7 @@ export default function Home() {
                      
                      {predictiveMealLocation && (
                         <div className="mt-2">
-                           <NearbyRestaurants location={predictiveMealLocation} isPredictive={true} />
+                           <NearbyRestaurants location={predictiveMealLocation} isPredictive={true} mealTime={mealTime} />
                         </div>
                      )}
                   </div>

@@ -4,8 +4,7 @@ import React, { useState } from 'react';
 import { supabase } from '@/utils/supabase/client';
 import { GeoLocationData } from './LocationInput';
 
-export default function SlotBookingForm({ location }: { location: GeoLocationData }) {
-  const [time, setTime] = useState("");
+export default function SlotBookingForm({ location, prefilledTime }: { location: GeoLocationData, prefilledTime?: string }) {
   const [partySize, setPartySize] = useState(2);
   const [status, setStatus] = useState<"idle" | "loading" | "success" | "error">("idle");
   const [bookingId, setBookingId] = useState<string | null>(null);
@@ -26,11 +25,11 @@ export default function SlotBookingForm({ location }: { location: GeoLocationDat
 
   const handleBooking = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!time) return;
+    const activeTime = prefilledTime || new Date(Date.now() + 3600000).toLocaleTimeString('en-US', { hour12: false, hour: '2-digit', minute: '2-digit' });
     
     // Strict Future-Time Verification Context
     const now = new Date();
-    const [hours, minutes] = time.split(':').map(Number);
+    const [hours, minutes] = activeTime.split(':').map(Number);
     const scheduledDateObj = new Date(now.getFullYear(), now.getMonth(), now.getDate(), hours, minutes, 0);
     
     if (scheduledDateObj.getTime() <= now.getTime()) {
@@ -81,7 +80,8 @@ export default function SlotBookingForm({ location }: { location: GeoLocationDat
 
   if (status === "success") {
      const now = new Date();
-     const [hours, minutes] = time.split(':').map(Number);
+     const activeTime = prefilledTime || "12:00";
+     const [hours, minutes] = activeTime.split(':').map(Number);
      const scheduledDateObj = new Date(now.getFullYear(), now.getMonth(), now.getDate(), hours, minutes, 0);
 
      return (
@@ -116,9 +116,9 @@ export default function SlotBookingForm({ location }: { location: GeoLocationDat
         <h3 className="text-white font-semibold text-sm">Book a Table at {location.name}</h3>
       </div>
       
-      <div className="mb-4">
-         <label className="text-xs text-slate-400 mb-1 block">Expected Arrival Time</label>
-         <input type="time" required value={time} onChange={e => setTime(e.target.value)} className="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-white text-sm outline-none focus:border-indigo-500" />
+      <div className="mb-4 bg-slate-800/50 border border-slate-700/50 rounded-lg p-3">
+         <p className="text-xs text-slate-400 mb-0.5">Automated Predictive Slot</p>
+         <p className="text-base font-semibold text-indigo-300">Target Time: {prefilledTime || "1 Hour"}</p>
       </div>
 
       <div className="flex items-end gap-3">

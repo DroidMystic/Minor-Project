@@ -126,6 +126,16 @@ export default function RoutePanel() {
      }
   };
 
+  const handleCancelBooking = async (id: string) => {
+      try {
+         const { error } = await supabase.from('bookings').update({ status: 'cancelled' }).eq('id', id);
+         if (error) throw error;
+         setStops(prev => prev.map(s => s.id === id ? { ...s, status: 'cancelled' } : s));
+      } catch (err) {
+         console.error("Cancellation Failed", err);
+      }
+  };
+
   if (!isOpen) {
      return (
        <button 
@@ -168,16 +178,23 @@ export default function RoutePanel() {
           stops.map((stop, index) => (
             <div key={index} className="relative flex items-start gap-4 z-10">
               <div className={`mt-1 flex-shrink-0 w-8 h-8 rounded-full flex items-center justify-center border-4 border-slate-900 
-                ${stop.status === 'completed' ? 'bg-indigo-500' : 'bg-slate-700'} shadow-md`}
+                ${stop.status === 'cancelled' ? 'bg-red-500/20 text-red-400' : stop.status === 'completed' ? 'bg-indigo-500' : 'bg-slate-700'} shadow-md`}
               >
-                {stop.type === 'restaurant' && <span className="text-xs">🍽️</span>}
-                {stop.type === 'hotel' && <span className="text-xs">🛏️</span>}
-                {stop.type === 'start' && <span className="text-xs">📍</span>}
+                {stop.status === 'cancelled' && <span className="text-xs">✕</span>}
+                {stop.status !== 'cancelled' && stop.type === 'restaurant' && <span className="text-xs">🍽️</span>}
+                {stop.status !== 'cancelled' && stop.type === 'hotel' && <span className="text-xs">🛏️</span>}
+                {stop.status !== 'cancelled' && stop.type === 'start' && <span className="text-xs">📍</span>}
               </div>
               
               <div className="flex-1 bg-slate-800/60 rounded-xl p-4 border border-slate-700/50 hover:bg-slate-800 transition-colors cursor-pointer group">
                 <div className="flex justify-between items-start mb-1">
-                  <h3 className="font-medium text-white group-hover:text-indigo-300 transition-colors">{stop.title}</h3>
+                  <h3 className={`font-medium transition-colors ${stop.status === 'cancelled' ? 'text-slate-500 line-through' : 'text-white group-hover:text-indigo-300'}`}>{stop.title}</h3>
+                  {stop.status !== 'cancelled' && (
+                     <button onClick={() => handleCancelBooking(stop.id)} className="text-[10px] text-red-500/70 hover:text-red-400 border border-slate-700 hover:border-red-400/50 rounded px-2 py-0.5 ml-2 transition-all opacity-0 group-hover:opacity-100">Cancel</button>
+                  )}
+                  {stop.status === 'cancelled' && (
+                     <span className="text-[10px] text-red-500 font-semibold border border-red-500/20 bg-red-500/10 px-1.5 py-0.5 rounded ml-2">Cancelled</span>
+                  )}
                 </div>
                 
                 {stop.eta ? (

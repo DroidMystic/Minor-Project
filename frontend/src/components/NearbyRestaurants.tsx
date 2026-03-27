@@ -4,7 +4,7 @@ import React, { useState, useEffect } from 'react';
 import { GeoLocationData } from './LocationInput';
 import SlotBookingForm from './SlotBookingForm';
 
-export default function NearbyRestaurants({ location, isPredictive = false }: { location: GeoLocationData, isPredictive?: boolean }) {
+export default function NearbyRestaurants({ location, isPredictive = false, mealTime }: { location: GeoLocationData, isPredictive?: boolean, mealTime?: string }) {
   const [restaurants, setRestaurants] = useState<GeoLocationData[]>([]);
   const [loading, setLoading] = useState(true);
   const [selectedSeat, setSelectedSeat] = useState<GeoLocationData | null>(null);
@@ -125,7 +125,7 @@ export default function NearbyRestaurants({ location, isPredictive = false }: { 
       {selectedSeat && (
          <div className="mt-2 relative">
             <div className="absolute -top-3 left-6 w-4 h-4 bg-indigo-500/20 rotate-45 border-l border-t border-indigo-500/30"></div>
-            <SlotBookingForm location={selectedSeat} />
+            <SlotBookingForm location={selectedSeat} prefilledTime={mealTime} />
          </div>
       )}
     </div>
