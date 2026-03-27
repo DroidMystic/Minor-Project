@@ -16,6 +16,11 @@ export default function RoutePanel() {
 
       if (session?.user) {
         // Fetch real bookings from Supabase
+        const todayObj = new Date();
+        const yyyy = todayObj.getFullYear();
+        const mm = String(todayObj.getMonth() + 1).padStart(2, '0');
+        const dd = String(todayObj.getDate()).padStart(2, '0');
+
         const { data, error } = await supabase
           .from('bookings')
           .select(`
@@ -24,6 +29,8 @@ export default function RoutePanel() {
             restaurants:restaurant_id ( name, cuisine_type )
           `)
           .eq('user_id', session.user.id)
+          .eq('status', 'confirmed')
+          .gte('scheduled_time', `${yyyy}-${mm}-${dd}T00:00:00Z`)
           .order('scheduled_time', { ascending: true });
 
         if (!error && data) {
@@ -47,7 +54,10 @@ export default function RoutePanel() {
            console.log('Realtime Update Received!', payload);
            // Re-fetch data or update state directly
            if (session?.user) {
-             supabase.from('bookings').select('*, hotels(name), restaurants(name)').eq('user_id', session.user.id).then(({data}) => {
+             supabase.from('bookings').select('*, hotels(name), restaurants(name)')
+               .eq('user_id', session.user.id)
+               .eq('status', 'confirmed') // Active Realtime Sync Constraint
+               .then(({data}) => {
                 if (data) {
                   setStops(data.map(b => ({
                     id: b.id,
@@ -130,7 +140,7 @@ export default function RoutePanel() {
       try {
          const { error } = await supabase.from('bookings').update({ status: 'cancelled' }).eq('id', id);
          if (error) throw error;
-         setStops(prev => prev.map(s => s.id === id ? { ...s, status: 'cancelled' } : s));
+         setStops(prev => prev.filter(s => s.id !== id));
       } catch (err) {
          console.error("Cancellation Failed", err);
       }

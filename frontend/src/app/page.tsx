@@ -54,7 +54,27 @@ export default function Home() {
 
   useEffect(() => {
     setMounted(true);
+    const savedRoute = localStorage.getItem('nexus_route_cache');
+    if (savedRoute) {
+       try {
+          const { src, dest, routing, time, pMeal } = JSON.parse(savedRoute);
+          if (src) setSource(src);
+          if (dest) setDestination(dest);
+          if (routing) setIsRouting(routing);
+          if (time) setMealTime(time);
+          if (pMeal) setPredictiveMealLocation(pMeal);
+       } catch (e) {}
+    }
   }, []);
+
+  // Save to localStorage dynamically across re-visits
+  useEffect(() => {
+     if (mounted) {
+       localStorage.setItem('nexus_route_cache', JSON.stringify({
+          src: source, dest: destination, routing: isRouting, time: mealTime, pMeal: predictiveMealLocation
+       }));
+     }
+  }, [source, destination, isRouting, mealTime, predictiveMealLocation, mounted]);
 
   const handleLiveGPSUpdate = (lat: number, lon: number) => {
      // Only boldly snap the Origin Pin to Hardware Geolocation if the user hasn't implicitly typed a manual address!
@@ -211,14 +231,28 @@ export default function Home() {
                   </div>
                )}
 
-               <button 
-                 onClick={calculateRoute}
-                 disabled={(!source || !destination) ? true : undefined}
-                 className="w-full bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-500 hover:to-purple-500 disabled:opacity-50 text-white py-3.5 rounded-xl font-bold shadow-lg shadow-indigo-500/20 transition-all flex items-center justify-center h-12 relative overflow-hidden group"
-               >
-                  <div className="absolute inset-0 w-full h-full bg-white/20 -translate-x-full group-hover:translate-x-full transition-transform duration-700 ease-out z-10"></div>
-                  <span className="relative z-20">{isRouting ? 'Updating Route...' : 'Generate Route'}</span>
-               </button>
+               <div className="flex gap-2 w-full">
+                  {isRouting && (
+                     <button onClick={() => {
+                        setIsRouting(false);
+                        setSource(null);
+                        setDestination(null);
+                        setMealTime("");
+                        setPredictiveMealLocation(null);
+                        localStorage.removeItem('nexus_route_cache');
+                     }} className="bg-red-500/10 hover:bg-red-500/20 text-red-500 border border-red-500/20 px-5 rounded-xl font-bold transition-all text-sm flex items-center justify-center gap-1.5 flex-shrink-0">
+                        ✕ Cancel
+                     </button>
+                  )}
+                  <button 
+                    onClick={calculateRoute}
+                    disabled={(!source || !destination) ? true : undefined}
+                    className="flex-1 w-full bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-500 hover:to-purple-500 disabled:opacity-50 text-white py-3.5 rounded-xl font-bold shadow-lg shadow-indigo-500/20 transition-all flex items-center justify-center h-12 relative overflow-hidden group text-sm"
+                  >
+                     <div className="absolute inset-0 w-full h-full bg-white/20 -translate-x-full group-hover:translate-x-full transition-transform duration-700 ease-out z-10"></div>
+                     <span className="relative z-20">{isRouting ? 'Update Route' : 'Generate Route'}</span>
+                  </button>
+               </div>
             </div>
           </div>
           
