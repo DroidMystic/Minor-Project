@@ -136,7 +136,7 @@ export default function LiveGPSTracker({ onLocationUpdate }: { onLocationUpdate?
   }, [isActive, onLocationUpdate]);
 
   return (
-    <div className="absolute top-6 right-6 z-50 flex flex-col items-end gap-3 pointer-events-none">
+    <div className="absolute bottom-20 md:bottom-auto md:top-6 right-4 md:right-6 z-[60] flex flex-col items-end gap-3 pointer-events-none">
       
       {/* Real Hardware Action */}
       <button 

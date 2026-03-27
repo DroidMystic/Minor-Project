@@ -124,7 +124,7 @@ export default function RoutePanel() {
   };
 
   return (
-    <div className="w-80 h-full bg-slate-900/80 backdrop-blur-2xl border-l border-slate-700/50 p-6 flex flex-col z-20 shadow-2xl overflow-y-auto custom-scrollbar">
+    <div className="hidden lg:flex w-80 h-full bg-slate-900/80 backdrop-blur-2xl border-l border-slate-700/50 p-6 flex flex-col z-20 shadow-2xl overflow-y-auto custom-scrollbar">
       <div className="flex justify-between items-center mb-6">
         <h2 className="text-xl font-semibold text-white">Live Itinerary</h2>
         {user && (

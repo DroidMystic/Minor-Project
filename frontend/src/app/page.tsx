@@ -70,9 +70,9 @@ export default function Home() {
         <Map routePoints={routePoints} isRouting={isRouting} />
         
         {/* Dynamic Route Planner UI */}
-        <div className="absolute top-6 left-6 z-20 w-[420px] flex flex-col gap-3 pointer-events-none">
+        <div className="absolute top-2 left-2 right-2 md:top-6 md:left-6 md:right-auto z-20 w-auto md:w-[420px] flex flex-col gap-2 md:gap-3 pointer-events-none">
           
-          <div className="bg-slate-900/80 backdrop-blur-xl rounded-3xl border border-slate-700/50 shadow-2xl p-6 pointer-events-auto max-h-[85vh] overflow-y-auto custom-scrollbar">
+          <div className="bg-slate-900/80 backdrop-blur-xl rounded-3xl border border-slate-700/50 shadow-2xl p-4 md:p-6 pointer-events-auto max-h-[45vh] md:max-h-[85vh] overflow-y-auto custom-scrollbar">
             <h2 className="text-white font-bold text-lg mb-6 flex items-center gap-2 sticky top-0 bg-slate-900/80 z-50 backdrop-blur-sm py-2">
               <span className="text-xl">📍</span> Route Planner
             </h2>

@@ -35,8 +35,8 @@ export default function Sidebar() {
   ];
 
   return (
-    <aside className="w-64 h-full bg-slate-900/60 backdrop-blur-xl border-r border-slate-700/50 flex flex-col p-4 shadow-2xl relative z-20 transition-all duration-300">
-      <div className="flex items-center gap-3 px-2 mb-10">
+    <aside className="w-full h-16 md:w-64 md:h-full bg-slate-900/90 backdrop-blur-xl border-t md:border-r border-slate-700/50 flex flex-row md:flex-col p-2 md:p-4 shadow-2xl relative z-20 transition-all duration-300">
+      <div className="hidden md:flex items-center gap-3 px-2 mb-10">
         <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center shadow-lg shadow-indigo-500/30">
           <svg className="w-6 h-6 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 10V3L4 14h7v7l9-11h-7z" />
@@ -47,14 +47,14 @@ export default function Sidebar() {
         </h1>
       </div>
 
-      <nav className="flex-1 space-y-2">
+      <nav className="flex-1 flex flex-row md:flex-col items-center md:items-stretch justify-around md:justify-start md:space-y-2">
         {menuItems.map((item, index) => {
           const isActive = pathname === item.href;
           return (
             <Link
               key={index}
               href={item.href}
-              className={`flex items-center gap-3 px-4 py-3 rounded-xl transition-all duration-300 group
+              className={`flex items-center justify-center md:justify-start gap-3 px-4 py-2 md:py-3 rounded-xl transition-all duration-300 group
                 ${isActive 
                   ? 'bg-indigo-500/10 text-indigo-400 font-medium' 
                   : 'text-slate-400 hover:bg-slate-800/50 hover:text-white'}`}
@@ -62,14 +62,14 @@ export default function Sidebar() {
               <svg className={`w-5 h-5 transition-colors ${isActive ? 'text-indigo-400' : 'text-slate-500 group-hover:text-white'}`} fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d={item.icon} />
               </svg>
-              {item.name}
+              <span className="hidden md:block">{item.name}</span>
             </Link>
           );
         })}
       </nav>
 
       {user ? (
-        <div className="mt-auto p-4 bg-gradient-to-br from-indigo-900/40 to-slate-900/40 rounded-2xl border border-indigo-500/20 backdrop-blur-md">
+        <div className="hidden md:block mt-auto p-4 bg-gradient-to-br from-indigo-900/40 to-slate-900/40 rounded-2xl border border-indigo-500/20 backdrop-blur-md">
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 rounded-full bg-slate-700 flex-shrink-0 border-2 border-indigo-400 overflow-hidden flex items-center justify-center bg-indigo-500/20">
               <span className="text-xl">👩‍🚀</span>
@@ -86,7 +86,7 @@ export default function Sidebar() {
           </div>
         </div>
       ) : (
-        <a href="/auth" className="mt-auto p-4 bg-gradient-to-br from-indigo-900/40 to-slate-900/40 rounded-2xl border border-indigo-500/20 backdrop-blur-md hover:border-indigo-500/50 hover:bg-slate-800/60 transition-all cursor-pointer block">
+        <a href="/auth" className="hidden md:block mt-auto p-4 bg-gradient-to-br from-indigo-900/40 to-slate-900/40 rounded-2xl border border-indigo-500/20 backdrop-blur-md hover:border-indigo-500/50 hover:bg-slate-800/60 transition-all cursor-pointer">
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 rounded-full bg-slate-700 flex-shrink-0 border-2 border-indigo-400 overflow-hidden flex items-center justify-center">
               <svg className="w-5 h-5 text-indigo-300" fill="none" viewBox="0 0 24 24" stroke="currentColor">

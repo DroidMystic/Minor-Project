@@ -16,7 +16,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
 
   // Otherwise, render the persistent application shell!
   return (
-    <div className="flex h-screen bg-slate-950 font-sans text-slate-100 overflow-hidden relative selection:bg-indigo-500/30">
+    <div className="flex flex-col-reverse md:flex-row h-[100dvh] bg-slate-950 font-sans text-slate-100 overflow-hidden relative selection:bg-indigo-500/30">
       {/* Persistent Left Navigation */}
       <Sidebar />
       
