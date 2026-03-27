@@ -5,7 +5,6 @@ import { supabase } from '@/utils/supabase/client';
 import { GeoLocationData } from './LocationInput';
 
 export default function SlotBookingForm({ location }: { location: GeoLocationData }) {
-  const [date, setDate] = useState("");
   const [time, setTime] = useState("");
   const [partySize, setPartySize] = useState(2);
   const [status, setStatus] = useState<"idle" | "loading" | "success" | "error">("idle");
@@ -27,7 +26,17 @@ export default function SlotBookingForm({ location }: { location: GeoLocationDat
 
   const handleBooking = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!date || !time) return;
+    if (!time) return;
+    
+    // Strict Future-Time Verification Context
+    const todayStr = new Date().toISOString().split('T')[0];
+    const scheduledDateObj = new Date(`${todayStr}T${time}:00`);
+    
+    if (scheduledDateObj.getTime() <= Date.now()) {
+        alert("Time must be greater than current time! We cannot book reservations in the past.");
+        return;
+    }
+
     setStatus("loading");
 
     try {
@@ -49,7 +58,7 @@ export default function SlotBookingForm({ location }: { location: GeoLocationDat
       if (resError || !resData) throw resError;
 
       // 2. Generate the explicit booking slot mapped to the map coordinate!
-      const isoDate = new Date(`${date}T${time}:00`).toISOString();
+      const isoDate = scheduledDateObj.toISOString();
       const { data: bData, error: bookError } = await supabase.from('bookings').insert({
          user_id: session.user.id,
          service_type: 'restaurant',
@@ -77,7 +86,7 @@ export default function SlotBookingForm({ location }: { location: GeoLocationDat
            <div>
              <p className="text-emerald-400 font-medium text-sm">Reservation Confirmed!</p>
              <p className="text-emerald-500/70 text-xs mt-0.5">
-                Scheduled for {new Date(`${date}T${time}:00`).toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'})}
+                Scheduled for today at {new Date(`${new Date().toISOString().split('T')[0]}T${time}:00`).toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'})}
              </p>
            </div>
          </div>
@@ -102,15 +111,9 @@ export default function SlotBookingForm({ location }: { location: GeoLocationDat
         <h3 className="text-white font-semibold text-sm">Book a Table at {location.name}</h3>
       </div>
       
-      <div className="grid grid-cols-2 gap-3 mb-4">
-        <div>
-           <label className="text-xs text-slate-400 mb-1 block">Date</label>
-           <input type="date" required value={date} onChange={e => setDate(e.target.value)} className="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-white text-sm outline-none focus:border-indigo-500" />
-        </div>
-        <div>
-           <label className="text-xs text-slate-400 mb-1 block">Time</label>
-           <input type="time" required value={time} onChange={e => setTime(e.target.value)} className="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-white text-sm outline-none focus:border-indigo-500" />
-        </div>
+      <div className="mb-4">
+         <label className="text-xs text-slate-400 mb-1 block">Expected Arrival Time</label>
+         <input type="time" required value={time} onChange={e => setTime(e.target.value)} className="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-white text-sm outline-none focus:border-indigo-500" />
       </div>
 
       <div className="flex items-end gap-3">

@@ -32,7 +32,8 @@ export default function RoutePanel() {
             type: b.service_type,
             title: b.service_type === 'hotel' ? b.hotels?.name : b.restaurants?.name,
             time: new Date(b.scheduled_time).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
-            status: b.status,
+            eta: b.actual_eta ? new Date(b.actual_eta).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : null,
+            status: b.actual_eta ? 'delayed' : b.status,
             distance: 'TBD', // In a real scenario, this would be computed by Mapbox
           }));
           setStops(formattedStops);
@@ -53,7 +54,8 @@ export default function RoutePanel() {
                     type: b.service_type,
                     title: b.service_type === 'hotel' ? b.hotels?.name : b.restaurants?.name,
                     time: new Date(b.scheduled_time).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
-                    status: b.status
+                    eta: b.actual_eta ? new Date(b.actual_eta).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : null,
+                    status: b.actual_eta ? 'delayed' : b.status
                   })));
                 }
              })
@@ -177,9 +179,23 @@ export default function RoutePanel() {
                 <div className="flex justify-between items-start mb-1">
                   <h3 className="font-medium text-white group-hover:text-indigo-300 transition-colors">{stop.title}</h3>
                 </div>
-                <p className="text-xs text-indigo-400 font-semibold mb-2">{stop.time}</p>
                 
-                {stop.status === 'confirmed' && (
+                {stop.eta ? (
+                    <div className="flex flex-col gap-1 mb-2">
+                       <p className="text-xs text-slate-500 line-through">{stop.time}</p>
+                       <p className="text-xs text-orange-400 font-bold flex items-center gap-2">
+                          <span className="relative flex h-2 w-2">
+                             <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-orange-400 opacity-75"></span>
+                             <span className="relative inline-flex rounded-full h-2 w-2 bg-orange-500"></span>
+                          </span>
+                          Delayed ETA: {stop.eta}
+                       </p>
+                    </div>
+                ) : (
+                    <p className="text-xs text-indigo-400 font-semibold mb-2">{stop.time}</p>
+                )}
+                
+                {stop.status === 'confirmed' && !stop.eta && (
                   <div className="mt-3 flex items-center gap-2">
                     <span className="text-[10px] text-slate-400 uppercase tracking-wider">Syncing via Realtime</span>
                   </div>
