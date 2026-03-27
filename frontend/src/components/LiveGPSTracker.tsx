@@ -98,10 +98,32 @@ export default function LiveGPSTracker({ onLocationUpdate }: { onLocationUpdate?
       (err) => {
         console.warn("Hardware Tracking Issue Captured:", err.code, err.message);
         
+        // DESKTOP RESCUE FALLBACK:
+        // If the machine lacks GPS/Wi-Fi positioning (Error 2 or 3), seamlessly fall back to a pure IP-based geographic lookup!
+        if (err.code === 2 || err.code === 3 || err.code === err.POSITION_UNAVAILABLE || err.code === err.TIMEOUT) {
+            setTrackingAlert("Hardware missing. Initiating IP-based Desktop Fallback...");
+            fetch('https://ipapi.co/json/')
+              .then(res => res.json())
+              .then(data => {
+                 if (data.latitude && data.longitude) {
+                     // Force the geographic coordinates into the exact mathematical structure!
+                     processLocation({ coords: { latitude: data.latitude, longitude: data.longitude } } as GeolocationPosition);
+                     setTrackingAlert("Successfully locked position via IP Routing Network.");
+                     setTimeout(() => setTrackingAlert(null), 5000);
+                 } else {
+                     throw new Error("IP data blank");
+                 }
+              })
+              .catch(() => {
+                 setTrackingAlert("Position Unavailable. Both Hardware and IP fetch failed.");
+                 setTimeout(() => setTrackingAlert(null), 8000);
+                 setIsActive(false);
+              });
+            return;
+        }
+
         let preciseError = "Unknown GPS Error";
-        if (err.code === 1) preciseError = "Permission Denied. Please allow location access globally in your device/browser privacy panel.";
-        if (err.code === 2) preciseError = "Position Unavailable. Your ISP/Device cannot mathematically lock coordinates.";
-        if (err.code === 3) preciseError = "Hardware GPS Ping Timed out.";
+        if (err.code === 1 || err.code === err.PERMISSION_DENIED) preciseError = "Permission Denied. Please allow location access globally in your OS privacy panel.";
 
         setTrackingAlert(preciseError);
         setTimeout(() => setTrackingAlert(null), 8000);
