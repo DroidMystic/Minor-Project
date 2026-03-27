@@ -128,7 +128,7 @@ export default function RoutePanel() {
      return (
        <button 
          onClick={() => setIsOpen(true)}
-         className="absolute top-6 right-4 md:right-6 z-[45] bg-slate-800/90 border border-slate-700/50 hover:bg-slate-700 text-white rounded-full p-3 shadow-lg backdrop-blur-md transition-all flex items-center gap-2 group"
+         className="absolute bottom-40 md:bottom-24 md:top-auto right-4 md:right-6 z-[45] bg-slate-800/90 border border-slate-700/50 hover:bg-slate-700 text-white rounded-full p-3 shadow-lg backdrop-blur-md transition-all flex items-center gap-2 group"
        >
          <span className="text-lg text-indigo-400 group-hover:scale-110 transition-transform">📋</span>
          <span className="hidden md:block font-medium text-sm pr-1">Live Itinerary</span>
@@ -137,7 +137,7 @@ export default function RoutePanel() {
   }
 
   return (
-    <div className="absolute top-0 right-0 h-full w-full md:w-80 bg-slate-900/95 backdrop-blur-2xl border-l border-slate-700/50 p-6 flex flex-col z-[55] shadow-2xl overflow-y-auto custom-scrollbar animate-in slide-in-from-right-8">
+    <div className="absolute top-0 right-0 h-full w-[calc(100vw-32px)] md:w-80 bg-slate-900/95 backdrop-blur-2xl border-l border-slate-700/50 p-6 flex flex-col z-[70] shadow-2xl overflow-y-auto custom-scrollbar animate-in slide-in-from-right-8 pt-12 md:pt-6">
       <div className="flex justify-between items-center mb-6 pb-4 border-b border-slate-800/50">
         <h2 className="text-xl font-semibold text-white">Live Itinerary</h2>
         <div className="flex items-center gap-2">

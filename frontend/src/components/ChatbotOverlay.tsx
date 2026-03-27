@@ -55,7 +55,7 @@ export default function ChatbotOverlay() {
      return (
        <button 
          onClick={() => setIsOpen(true)}
-         className="absolute bottom-20 md:bottom-6 right-4 md:right-6 z-40 bg-gradient-to-tr from-indigo-600 to-purple-600 hover:from-indigo-500 hover:to-purple-500 text-white rounded-full p-3.5 shadow-xl shadow-indigo-500/30 transform transition-all hover:-translate-y-1 flex items-center gap-2 group"
+         className="absolute bottom-24 md:bottom-6 right-4 md:right-6 z-40 bg-gradient-to-tr from-indigo-600 to-purple-600 hover:from-indigo-500 hover:to-purple-500 text-white rounded-full p-3.5 shadow-xl shadow-indigo-500/30 transform transition-all hover:-translate-y-1 flex items-center gap-2 group"
        >
          <span className="text-xl group-hover:animate-pulse">✨</span>
          <span className="hidden md:block font-medium pr-1 text-sm shadow-sm">Ask Nexus</span>
@@ -64,7 +64,7 @@ export default function ChatbotOverlay() {
   }
 
   return (
-    <div className="absolute bottom-20 md:bottom-6 right-4 md:right-6 w-[calc(100vw-32px)] md:w-80 bg-slate-900/95 backdrop-blur-2xl border border-slate-700/50 rounded-2xl shadow-2xl flex flex-col z-50 transform transition-all animate-in slide-in-from-bottom-8">
+    <div className="absolute bottom-24 md:bottom-6 right-4 md:right-6 w-[calc(100vw-32px)] md:w-80 bg-slate-900/95 backdrop-blur-2xl border border-slate-700/50 rounded-2xl shadow-2xl flex flex-col z-50 transform transition-all animate-in slide-in-from-bottom-8">
       {/* Header */}
       <div className="p-4 border-b border-slate-700/50 flex items-center justify-between">
         <div className="flex items-center gap-3">
