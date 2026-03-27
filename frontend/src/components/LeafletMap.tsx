@@ -23,7 +23,7 @@ function ChangeView({ bounds, boundsHash }: { bounds: L.LatLngBoundsExpression |
   return null;
 }
 
-export default function LeafletMap({ routePoints, isRouting }: { routePoints: {lat: number, lon: number, name: string}[], isRouting: boolean }) {
+export default function LeafletMap({ routePoints, isRouting, onPointDrag }: { routePoints: {lat: number, lon: number, name: string}[], isRouting: boolean, onPointDrag?: (idx: number, lat: number, lon: number) => void }) {
   const defaultCenter: [number, number] = [39.8283, -98.5795]; // Center of USA
   
   const mapCenter = routePoints.length > 0 ? [routePoints[0].lat, routePoints[0].lon] as [number, number] : defaultCenter;
@@ -52,9 +52,21 @@ export default function LeafletMap({ routePoints, isRouting }: { routePoints: {l
         {bounds && <ChangeView bounds={bounds} boundsHash={boundsHash} />}
         
         {routePoints.map((point, idx) => (
-          <Marker key={idx} position={[point.lat, point.lon]}>
+          <Marker 
+             key={idx} 
+             position={[point.lat, point.lon]}
+             draggable={idx === 0}
+             eventHandlers={{
+                 dragend: (e) => {
+                    const m = e.target;
+                    const pos = m.getLatLng();
+                    if (onPointDrag) onPointDrag(idx, pos.lat, pos.lng);
+                 }
+             }}
+          >
              <Popup>
                <span className="font-semibold text-slate-800">{point.name}</span>
+               {idx === 0 && <p className="text-xs text-indigo-500 mt-1">Drag me to simulate moving!</p>}
              </Popup>
           </Marker>
         ))}

@@ -13,6 +13,29 @@ export default function Home() {
   const [destination, setDestination] = useState<GeoLocationData | null>(null);
   const [stops, setStops] = useState<(GeoLocationData | null)[]>([]);
   const [isRouting, setIsRouting] = useState(false);
+  const [liveETA, setLiveETA] = useState<{mins: number, dist: number} | null>(null);
+
+  // Classic Haversine distance
+  const getDistanceFromLatLonInKm = (lat1: number, lon1: number, lat2: number, lon2: number) => {
+    const R = 6371; 
+    const dLat = (lat2 - lat1) * (Math.PI / 180);
+    const dLon = (lon2 - lon1) * (Math.PI / 180);
+    const a = Math.sin(dLat / 2) * Math.sin(dLat / 2) + Math.cos(lat1 * (Math.PI / 180)) * Math.cos(lat2 * (Math.PI / 180)) * Math.sin(dLon / 2) * Math.sin(dLon / 2);
+    const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+    return R * c; 
+  };
+
+  useEffect(() => {
+    if (isRouting && source && (destination || stops[0])) {
+       // Target the final destination or the very first active stop!
+       const firstTarget = stops.find(s => s !== null) || destination;
+       if (!firstTarget) return;
+
+       const dist = getDistanceFromLatLonInKm(source.lat, source.lon, firstTarget.lat, firstTarget.lon);
+       const mins = (dist / 40) * 60; // Assumed 40km/h driving
+       setLiveETA({ dist, mins });
+    }
+  }, [source, isRouting, destination, stops]);
 
   useEffect(() => {
     setMounted(true);
@@ -58,6 +81,12 @@ export default function Home() {
   routePoints.push(...validStops);
   if (destination) routePoints.push(destination);
 
+  const handlePointDrag = (idx: number, lat: number, lon: number) => {
+     if (idx === 0 && source) {
+         setSource({ ...source, lat, lon });
+     }
+  };
+
   if (!mounted) return null;
 
   return (
@@ -67,7 +96,7 @@ export default function Home() {
         <LiveGPSTracker onLocationUpdate={handleLiveGPSUpdate} />
 
         {/* Full-bleed functional GIS Engine */}
-        <Map routePoints={routePoints} isRouting={isRouting} />
+        <Map routePoints={routePoints} isRouting={isRouting} onPointDrag={handlePointDrag} />
         
         {/* Dynamic Route Planner UI */}
         <div className="absolute top-2 left-2 right-2 md:top-6 md:left-6 md:right-auto z-20 w-auto md:w-[420px] flex flex-col gap-2 md:gap-3 pointer-events-none">
@@ -136,6 +165,22 @@ export default function Home() {
             </div>
 
             <div className="mt-8 flex flex-col gap-3 relative z-30 pt-4 border-t border-slate-700/50">
+               {isRouting && liveETA && (
+                  <div className="bg-emerald-500/10 border border-emerald-500/30 p-4 rounded-xl flex items-center justify-between mb-2">
+                     <span className="text-emerald-400 font-semibold flex items-center gap-2">
+                        <span className="relative flex h-3 w-3">
+                          <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+                          <span className="relative inline-flex rounded-full h-3 w-3 bg-emerald-500"></span>
+                        </span>
+                        Live Target ETA
+                     </span>
+                     <div className="text-right">
+                        <p className="text-white font-bold">{Math.round(liveETA.mins)} mins</p>
+                        <p className="text-xs text-slate-400">{liveETA.dist.toFixed(1)} km left</p>
+                     </div>
+                  </div>
+               )}
+
                <button 
                  onClick={handleAddStop}
                  className="w-full bg-slate-800/80 hover:bg-slate-700 text-slate-300 py-3 rounded-xl text-sm font-medium border border-slate-600/50 transition-all flex items-center justify-center gap-2"
@@ -150,7 +195,7 @@ export default function Home() {
                  className="w-full bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-500 hover:to-purple-500 disabled:opacity-50 text-white py-3.5 rounded-xl font-bold shadow-lg shadow-indigo-500/20 transition-all flex items-center justify-center h-12 relative overflow-hidden group"
                >
                   <div className="absolute inset-0 w-full h-full bg-white/20 -translate-x-full group-hover:translate-x-full transition-transform duration-700 ease-out z-10"></div>
-                  <span className="relative z-20">Generate Route</span>
+                  <span className="relative z-20">{isRouting ? 'Updating Route...' : 'Generate Route'}</span>
                </button>
             </div>
           </div>
