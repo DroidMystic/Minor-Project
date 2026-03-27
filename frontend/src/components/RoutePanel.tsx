@@ -29,8 +29,11 @@ export default function RoutePanel() {
             restaurants:restaurant_id ( name, cuisine_type )
           `)
           .eq('user_id', session.user.id)
+          .neq('status', 'cancelled')
+          .eq('status', 'confirmed')
           .gte('scheduled_time', `${yyyy}-${mm}-${dd}T00:00:00Z`)
-          .order('scheduled_time', { ascending: true });
+          .order('created_at', { ascending: false })
+          .limit(1);
 
         if (!error && data) {
           const formattedStops = data.map(b => ({
@@ -55,6 +58,10 @@ export default function RoutePanel() {
            if (session?.user) {
              supabase.from('bookings').select('*, hotels(name), restaurants(name)')
                .eq('user_id', session.user.id)
+               .neq('status', 'cancelled')
+               .eq('status', 'confirmed')
+               .order('created_at', { ascending: false })
+               .limit(1)
                .then(({data}) => {
                 if (data) {
                   setStops(data.map(b => ({
